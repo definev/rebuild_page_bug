@@ -4,11 +4,11 @@ This project demonstrates a Material framework bug related to page rebuilds when
 
 ## Overview
 
-The bug manifests as flickering/rebuilding of UI elements when switching between tabs in an IndexedStack-like navigation pattern. This project includes identical examples using three different routing libraries to show that the issue is inherent to the Flutter framework, not specific to any routing solution.
+The bug manifests when mixing **CupertinoPage** and **MaterialPage** in navigation, causing unnecessary rebuilds of the indexed stack tabbar. This project includes identical examples using three different routing libraries to show that the issue is inherent to the Flutter framework, not specific to any routing solution.
 
 ## Examples Included
 
-1. **ZenRouter** - `rebuild_page_bug_main.dart`
+1. **ZenRouter** - `rebuild_page_bug_zenrouter_main.dart`
 2. **GoRouter** - `rebuild_page_bug_go_router_main.dart`
 3. **AutoRoute** - `rebuild_page_bug_autoroute_main.dart`
 4. **Navigator 2.0** - `rebuild_page_bug_navigator_main.dart`
@@ -17,12 +17,17 @@ All examples use `FlutterScan` to visualize widget rebuilds, making the bug clea
 
 ## The Bug
 
-Each example has:
-- Two tabs (Tab A and Tab B) in an IndexedStack pattern
-- A colored box with a random color that changes on every rebuild
-- Tab switching causes the entire layout to rebuild, changing the random color
+Each example has two pages:
+- **Home Page**: Contains an indexed stack (or shell route in other routing libraries) with a tabbar. Uses **CupertinoPage**.
+- **Settings Page**: A regular page. Uses **MaterialPage**.
 
-This demonstrates that parent widgets rebuild unnecessarily when switching tabs, which can cause performance issues in production apps.
+The bug behavior:
+1. When pushing to the Settings page, the indexed stack tabbar in the Home page **rebuilds once**
+2. When popping the Settings page, the tabbar **rebuilds again**
+3. A colored box with a random color changes on every rebuild, making this visible
+4. **This behavior does NOT occur** when both pages use the same page type (both Cupertino or both Material)
+
+This demonstrates that mixing page types causes unnecessary rebuilds of parent widgets, which can cause performance issues and visual glitches in production apps.
 
 ## Running the Examples
 
@@ -30,7 +35,7 @@ This demonstrates that parent widgets rebuild unnecessarily when switching tabs,
 
 ```bash
 # Run ZenRouter example
-flutter run -t lib/rebuild_page_bug_main.dart
+flutter run -t lib/rebuild_page_bug_zenrouter_main.dart
 
 # Run GoRouter example
 flutter run -t lib/rebuild_page_bug_go_router_main.dart
@@ -54,9 +59,8 @@ flutter run
 
 ```
 lib/
-├── main.dart                               # Selection UI
 ├── flutter_scan.dart                       # Widget rebuild visualizer
-├── rebuild_page_bug_main.dart              # ZenRouter example
+├── rebuild_page_bug_zenrouter_main.dart    # ZenRouter example
 ├── rebuild_page_bug_go_router_main.dart    # GoRouter example
 ├── rebuild_page_bug_autoroute_main.dart    # AutoRoute example
 ├── rebuild_page_bug_autoroute_main.gr.dart # AutoRoute generated code
